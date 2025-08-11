@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DINO X AI - Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --secondary: #50E3C2;
+            --accent: #a37aff;
+            --light-bg: #F0F8FF;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text: #4A5568;
+            --light-text: #7A859A;
+            --success: #36b37e;
+            --danger: #ff6b6b;
+            --warning: #ffaa00;
+            --border: #E0F2F1;
+            --highlight: #E6F0FF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'El Messiri', sans-serif;
+        }
+
+        body {
+            background: var(--light-bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex-grow: 1;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            background: var(--card-bg);
+            padding: 8px 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.1);
+        }
+        
+        .nav-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: 0.3s;
+            padding: 8px 15px;
+            border-radius: 10px;
+            position: relative;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+            background: var(--highlight);
+        }
+        
+        .nav-links a.active::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 20%;
+            width: 60%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 20px rgba(74, 144, 226, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-icon-only {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(74, 144, 226, 0.08);
+            border: 1px solid var(--border);
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .current-period {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, rgba(74, 144, 226, 0.08), rgba(80, 227, 194, 0.08));
+            padding: 15px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .current-period::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+        
+        .period-id {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .countdown {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--highlight);
+            padding: 8px 16px;
+            border-radius: 10px;
+        }
+
+        .last-result {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .number-display {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--secondary), #4abf96);
+            color: white;
+            box-shadow: 0 6px 15px rgba(80, 227, 194, 0.3);
+            border: 3px solid white;
+        }
+        
+        .result-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .result-label {
+            font-size: 16px;
+            color: var(--light-text);
+        }
+        
+        .result-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .prediction-card {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.08), rgba(80, 227, 194, 0.08));
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+            border: 1px solid var(--border);
+        }
+        
+        .prediction-type {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 15px 0;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+        
+        .confidence {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(74, 144, 226, 0.1);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            width: 76%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: progressShine 2s infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .algorithm-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+        }
+        
+        .algorithm-name {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .performance-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            text-align: center;
+            margin: 25px 0;
+        }
+        
+        .stat-card {
+            background: var(--highlight);
+            padding: 15px;
+            border-radius: 14px;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 30px;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        
+        .wins { color: var(--success); }
+        .losses { color: var(--danger); }
+        .win-rate { color: var(--primary); }
+        
+        .streak {
+            background: rgba(54, 179, 126, 0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            color: var(--success);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.05);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        
+        thead {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        th {
+            text-align: left;
+            padding: 14px 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        tbody tr:nth-child(even) {
+            background: var(--highlight);
+        }
+        
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            font-size: 14px;
+            word-break: break-word;
+        }
+        
+        .number-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .number-badge {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+        
+        .red { background: linear-gradient(135deg, #ff6b6b, #ff5252); }
+        .green { background: linear-gradient(135deg, var(--secondary), #3bb18c); }
+        .violet { background: linear-gradient(135deg, var(--primary), #7a3dff); }
+        
+        .prediction-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: var(--highlight);
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+            color: var(--light-text);
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+        
+        .tab:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab.active {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+        }
+        
+        .chart-container {
+            height: 250px;
+            margin-top: 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 15px;
+            border: 1px solid var(--border);
+        }
+        
+        .pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .pagination-controls span {
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .info-card {
+            background: var(--highlight);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary);
+        }
+        .info-card h3 {
+            font-size: 18px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .info-card p {
+            color: var(--light-text);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .info-card a.btn {
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+            color: var(--light-text);
+            font-size: 14px;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary);
+        }
+        
+        .copyright {
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        
+        .mobile-nav {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 380px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            border-radius: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .mobile-nav ul {
+            list-style: none;
+            display: flex;
+            width: 100%;
+        }
+
+        .mobile-nav ul li {
+            flex: 1;
+            position: relative;
+        }
+
+        .mobile-nav ul li a {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-decoration: none;
+            color: var(--light-text);
+            transition: 0.3s ease;
+        }
+
+        .mobile-nav ul li a .icon {
+            font-size: 1.3em;
+            margin-bottom: 2px;
+            transition: 0.3s ease;
+        }
+
+        .mobile-nav ul li a .text {
+            font-size: 0.65em;
+            font-weight: 500;
+            opacity: 0.8;
+            transition: 0.3s ease;
+        }
+
+        .mobile-nav ul li.active a {
+            color: var(--primary);
+        }
+
+        .mobile-nav ul li.active a .icon {
+            transform: translateY(-3px);
+        }
+
+        .mobile-nav ul li.active a .text {
+            opacity: 1;
+        }
+
+        .mobile-nav ul li a::before {
+            content: '';
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            transition: 0.3s ease;
+        }
+
+        .mobile-nav ul li.active a::before {
+            transform: translateX(-50%) scale(1);
+        }
+
+        .desktop-only { display: flex; }
+        .mobile-only { display: none; }
+        
+        .custom-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 2000; }
+        .custom-modal-content { background: var(--card-bg); padding: 2rem; border-radius: 1.5rem; box-shadow: 0 8px 32px 0 rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 400px; }
+        .hidden { display: none; }
+
+        @media (max-width: 1100px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                padding-bottom: 90px;
+            }
+            header {
+                flex-direction: column;
+                gap: 20px;
+                padding: 10px 0;
+            }
+            
+            .desktop-only { display: none; }
+            .mobile-only { display: block; }
+            
+            .performance-stats {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .last-result {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .current-period {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+                padding: 12px;
+            }
+            
+            .number-display {
+                width: 80px;
+                height: 80px;
+                font-size: 32px;
+            }
+            
+            .prediction-type {
+                font-size: 30px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+            
+            footer {
+                margin-top: 25px;
+                padding: 20px 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 22px;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            
+            table th, table td {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+            
+            .number-badge {
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+            
+            .btn {
+                padding: 10px 18px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-magic"></i>
+                𝘿𝙄𝙉𝙊 𝙓 𝘼𝙄
+            </div>
+            
+            <div class="nav-links desktop-only">
+                <a href="#" class="active" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="#" data-page="history"><i class="fas fa-history"></i> History</a>
+                <a href="#" data-page="analytics"><i class="fas fa-chart-pie"></i> Analytics</a>
+                <a href="#" data-page="settings"><i class="fas fa-cog"></i> Settings</a>
+            </div>
+            
+            <div class="user-actions desktop-only">
+                <button class="btn btn-primary">
+                    <i class="fas fa-robot"></i> AI Assistant
+                </button>
+            </div>
+        </header>
+        
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page-content active">
+            <div class="grid-layout">
+                <!-- Left Column -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-clock"></i>
+                                Current Period
+                            </div>
+                            <div class="status">LIVE <i class="fas fa-circle" style="color: var(--success);"></i></div>
+                        </div>
+                        
+                        <div class="current-period">
+                            <div id="current-period-id" class="period-id">Loading...</div>
+                            <div class="countdown">
+                                Next: <span id="countdown-timer">00:00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="last-result">
+                            <div id="last-number-display" class="number-display">?</div>
+                            <div class="result-info">
+                                <div class="result-label">Last Number:</div>
+                                <div id="last-result-number" class="result-value">?</div>
+                                <div class="result-label">Last Result:</div>
+                                <div id="last-result-type" class="result-value">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Right Column -->
+                <div>
+                     <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-brain"></i>
+                                AI Prediction
+                            </div>
+                            <div class="confidence">
+                                <i class="fas fa-bolt"></i> Conf: <span id="prediction-confidence">0%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="prediction-card">
+                            <div class="result-label">Next Prediction</div>
+                            <div id="prediction-type" class="prediction-type">...</div>
+                            <div id="prediction-period-info">Next Period: ?</div>
+                            
+                            <div class="progress-bar">
+                                <div id="confidence-progress" class="progress-fill" style="width: 0%;"></div>
+                            </div>
+                            
+                            <div class="algorithm-info">
+                                <div>
+                                    <div class="result-label">Rationale</div>
+                                    <div id="prediction-rationale" class="algorithm-name">...</div>
+                                </div>
+                                <div>
+                                    <div class="result-label">Updated</div>
+                                    <div id="prediction-updated">...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        Live Game Results
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="live-results-table">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>Number</th>
+                                <th>Color</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Live results will be inserted by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- History Page -->
+        <div id="history" class="page-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-history"></i>
+                        Prediction History
+                    </div>
+                    <div>
+                        <button class="btn btn-outline" id="clearHistoryBtn">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                        <button class="btn btn-primary" onclick="exportHistory()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-container" style="margin-top: 20px;">
+                    <table id="history-table">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>Prediction</th>
+                                <th>Result</th>
+                                <th>Status</th>
+                                <th>Conf</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- History rows will be inserted by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-controls">
+                    <button id="history-prev" class="btn btn-outline"><i class="fas fa-arrow-left"></i></button>
+                    <span id="history-page-info"></span>
+                    <button id="history-next" class="btn btn-outline"><i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analytics Page -->
+        <div id="analytics" class="page-content">
+             <div class="grid-layout">
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-chart-line"></i>
+                                Performance
+                            </div>
+                        </div>
+                        
+                        <div class="performance-stats">
+                            <div class="stat-card">
+                                <div>WINS</div>
+                                <div id="win-count" class="stat-value wins">0</div>
+                                <div>Total</div>
+                            </div>
+                            <div class="stat-card">
+                                <div>LOSSES</div>
+                                <div id="loss-count" class="stat-value losses">0</div>
+                                <div>Total</div>
+                            </div>
+                            <div class="stat-card">
+                                <div>WIN RATE</div>
+                                <div id="win-rate" class="stat-value win-rate">0%</div>
+                                <div>Total</div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div>Current Streak:</div>
+                            <div id="current-streak" class="streak">
+                                <i class="fas fa-fire"></i> 0 Wins
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <div>Last 10 Results:</div>
+                            <div id="last-10-badges" style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; justify-content: center;">
+                                <!-- Badges will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-project-diagram"></i>
+                                Pattern Analysis
+                            </div>
+                        </div>
+                        
+                        <div class="prediction-tabs">
+                            <div class="tab active" data-chart="number">Frequency</div>
+                            <div class="tab" data-chart="color">Color</div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <canvas id="numberChart"></canvas>
+                            <canvas id="colorChart" class="hidden"></canvas>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+            
+             <div class="card" style="margin-top: 25px;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-brain"></i>
+                        Individual Logic Results
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="logic-results-table">
+                        <thead>
+                            <tr>
+                                <th>Logic</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Individual logic results will be inserted by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+             <div class="card" style="margin-top: 25px;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-chart-pie"></i>
+                        Confidence History
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="historyChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div id="settings" class="page-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-robot"></i> AI Features Disclaimer</h3>
+                    <p>The AI predictions provided are for entertainment purposes only and are based on statistical analysis of past data. They do not guarantee future outcomes. Please play responsibly.</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-user-shield"></i> Developer</h3>
+                    <p>This platform is developed and maintained by SEROXAI & CODERXAI.</p>
+                    <a href="https://t.me/SEROXAI" class="btn btn-primary" target="_blank" style="background: #2AABEE;">
+                        <i class="fab fa-telegram"></i> @SEROXAI
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Custom Modal -->
+    <div id="customModal" class="custom-modal-overlay hidden">
+        <div class="custom-modal-content">
+            <p id="modalMessage" class="text-lg font-semibold mb-4"></p>
+            <button id="closeModalBtn" class="btn btn-primary">Close</button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation for Mobile -->
+    <div class="mobile-nav mobile-only">
+        <ul>
+            <li class="active">
+                <a href="#" data-page="dashboard">
+                    <span class="icon"><i class="fas fa-home"></i></span>
+                    <span class="text">Home</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-page="history">
+                    <span class="icon"><i class="fas fa-history"></i></span>
+                    <span class="text">History</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-page="analytics">
+                    <span class="icon"><i class="fas fa-chart-pie"></i></span>
+                    <span class="text">Analytics</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-page="settings">
+                    <span class="icon"><i class="fas fa-cog"></i></span>
+                    <span class="text">Settings</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <footer>
+        <div class="footer-links">
+            <a href="#"><i class="fas fa-shield-alt"></i> Privacy</a>
+            <a href="#"><i class="fas fa-file-contract"></i> Terms</a>
+            <a href="#"><i class="fas fa-question-circle"></i> Support</a>
+            <a href="#"><i class="fab fa-telegram"></i> Telegram</a>
+        </div>
+        <div class="copyright">
+            © 2025 Predictor AI. For entertainment only.
+        </div>
+    </footer>
+
+    <script>
+        // --- API & Core Configuration ---
+        const config = {
+            apiUrl: 'https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json',
+            // API updates every minute, so we poll for new data when the countdown completes.
+        };
+
+        // --- Global State Management ---
+        const state = {
+            historyData: [],
+            lastFetchedPeriod: null,
+            prediction: null,
+            predictionHistory: [],
+            countdown: 60,
+            countdownInterval: null,
+            numberChart: null,
+            colorChart: null,
+            historyChart: null,
+            totalWins: 0,
+            totalLosses: 0,
+            // Pagination state for history table
+            historyCurrentPage: 1,
+            strategyPerformance: {
+                // Initial baseline performance for different strategies
+                cycle: { wins: 10, losses: 5 },
+                movingAverage: { wins: 10, losses: 5 },
+                streak: { wins: 8, losses: 7 },
+                alternating: { wins: 12, losses: 3 },
+                statistical: { wins: 9, losses: 6 },
+                quantum: { wins: 11, losses: 4 },
+                valueCluster: { wins: 15, losses: 2 },
+                positionTrend: { wins: 6, losses: 9 },
+                advancedLogic: { wins: 13, losses: 2 },
+                dragon: { wins: 12, losses: 3 },
+                marketTrend: { wins: 14, losses: 2 },
+                mirror: { wins: 10, losses: 5 },
+                triple: { wins: 10, losses: 5 },
+                fib: { wins: 10, losses: 5 },
+                prime: { wins: 10, losses: 5 },
+                oddEven: { wins: 10, losses: 5 }
+            },
+            aiLogics: []
+        };
+        
+        // --- Ai Logic Functions from the user's file ---
+        function aiLogic1(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic2(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic3(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic4(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic5(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic6(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic7(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic8(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic9(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic10(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic11(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic12(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic13(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic14(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic15(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic16(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic17(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic18(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic19(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic20(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic21(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic22(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic23(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic24(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic25(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic26(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic27(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic28(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic29(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic30(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic31(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic32(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic33(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic34(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic35(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic36(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic37(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic38(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic39(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic40(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic41(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic42(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic43(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic44(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic45(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic46(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.02, 1.12, 1.22, 1.32, 1.42];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic47(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.04, 1.14, 1.24, 1.34, 1.44];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic48(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.06, 1.16, 1.26, 1.36, 1.46];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic49(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.08, 1.18, 1.28, 1.38, 1.48];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        function aiLogic50(history) {
+            if (history.length < 5) return { prediction: Math.random() > 0.5 ? "BIG" : "SMALL" };
+            let score = 0;
+            let weights = [1.0, 1.1, 1.2, 1.3, 1.4];
+            for (let j = 0; j < 5; j++) {
+                const h = history[j];
+                if (!h || h.result === "-") continue;
+                let isBig = Number(h.result) >= 5;
+                score += isBig ? weights[j] : -weights[j];
+            }
+            return { prediction: score >= 0 ? "BIG" : "SMALL" };
+        }
+        // End of user's AI logic functions
+        
+        // Combine all aiLogics into a single array for iteration
+        state.aiLogics = [
+            { name: "Ai Logic 1", func: aiLogic1 }, { name: "Ai Logic 2", func: aiLogic2 },
+            { name: "Ai Logic 3", func: aiLogic3 }, { name: "Ai Logic 4", func: aiLogic4 },
+            { name: "Ai Logic 5", func: aiLogic5 }, { name: "Ai Logic 6", func: aiLogic6 },
+            { name: "Ai Logic 7", func: aiLogic7 }, { name: "Ai Logic 8", func: aiLogic8 },
+            { name: "Ai Logic 9", func: aiLogic9 }, { name: "Ai Logic 10", func: aiLogic10 },
+            { name: "Ai Logic 11", func: aiLogic11 }, { name: "Ai Logic 12", func: aiLogic12 },
+            { name: "Ai Logic 13", func: aiLogic13 }, { name: "Ai Logic 14", func: aiLogic14 },
+            { name: "Ai Logic 15", func: aiLogic15 }, { name: "Ai Logic 16", func: aiLogic16 },
+            { name: "Ai Logic 17", func: aiLogic17 }, { name: "Ai Logic 18", func: aiLogic18 },
+            { name: "Ai Logic 19", func: aiLogic19 }, { name: "Ai Logic 20", func: aiLogic20 },
+            { name: "Ai Logic 21", func: aiLogic21 }, { name: "Ai Logic 22", func: aiLogic22 },
+            { name: "Ai Logic 23", func: aiLogic23 }, { name: "Ai Logic 24", func: aiLogic24 },
+            { name: "Ai Logic 25", func: aiLogic25 }, { name: "Ai Logic 26", func: aiLogic26 },
+            { name: "Ai Logic 27", func: aiLogic27 }, { name: "Ai Logic 28", func: aiLogic28 },
+            { name: "Ai Logic 29", func: aiLogic29 }, { name: "Ai Logic 30", func: aiLogic30 },
+            { name: "Ai Logic 31", func: aiLogic31 }, { name: "Ai Logic 32", func: aiLogic32 },
+            { name: "Ai Logic 33", func: aiLogic33 }, { name: "Ai Logic 34", func: aiLogic34 },
+            { name: "Ai Logic 35", func: aiLogic35 }, { name: "Ai Logic 36", func: aiLogic36 },
+            { name: "Ai Logic 37", func: aiLogic37 }, { name: "Ai Logic 38", func: aiLogic38 },
+            { name: "Ai Logic 39", func: aiLogic39 }, { name: "Ai Logic 40", func: aiLogic40 },
+            { name: "Ai Logic 41", func: aiLogic41 }, { name: "Ai Logic 42", func: aiLogic42 },
+            { name: "Ai Logic 43", func: aiLogic43 }, { name: "Ai Logic 44", func: aiLogic44 },
+            { name: "Ai Logic 45", func: aiLogic45 }, { name: "Ai Logic 46", func: aiLogic46 },
+            { name: "Ai Logic 47", func: aiLogic47 }, { name: "Ai Logic 48", func: aiLogic48 },
+            { name: "Ai Logic 49", func: aiLogic49 }, { name: "Ai Logic 50", func: aiLogic50 }
+        ];
+
+        // --- Pattern Database ---
+        const patternDatabase = {
+            "BIG,BIG,BIG": "SMALL", "BIG,BIG,SMALL": "BIG", "BIG,SMALL,BIG": "SMALL", "BIG,SMALL,SMALL": "BIG",
+            "SMALL,BIG,BIG": "SMALL", "SMALL,BIG,SMALL": "BIG", "SMALL,SMALL,BIG": "BIG", "SMALL,SMALL,SMALL": "BIG",
+            "SSBBS": "S", "BBSBB": "B", "SBSBS": "B", "BSBSB": "S", "SSSBB": "S",
+            "BBBSS": "S", "SBSSS": "B", "BSBBB": "S", "BBSBS": "S", "SSBSB": "B",
+            "SBBSS": "B", "BSSBB": "S", "BBSSB": "B", "BSBBS": "S", "SBSBB": "B",
+            "SSBSS": "B", "BBBSB": "S", "SBSSB": "B", "BSBSS": "S", "SSSSB": "B",
+            "SBBBS": "S", "BSSSB": "B", "SBSBB": "B", "BSBSS": "S",
+            "SSBSB": "B", "BBSBS": "S", "SSBBS": "S", "BBSBB": "B", "SBSBS": "B",
+            "BSBSB": "S", "SSSBB": "S", "BBBSS": "S", "SBSSS": "B", "BSBBB": "S",
+            "SSBBS": "S", "BBSBB": "B", "SBSBS": "B", "BSBSB": "S", "SSSBB": "S",
+            "BBBSS": "S", "SBSSS": "B", "BBSBS": "S", "SSBSB": "B",
+            "BSSBB": "S", "BBSSB": "B", "BSBBS": "S", "SBBSS": "B",
+            "SSBBSB": "B", "BBSBBS": "S", "SBSBSB": "S", "BSBSBS": "B", "SSSSBB": "B",
+            "BBBBSS": "S", "SBSSSB": "B", "BSSSBS": "S", "SSBBSS": "B",
+            "SBBBSS": "S", "BSSSBB": "B", "SSBSBS": "B", "BBSBSB": "S", "SBBSSB": "S",
+            "BSSBBS": "B", "SSSBBS": "B", "BBBSSB": "S", "SBBSBS": "S", "BSSBSB": "B",
+            "SSBSBB": "B", "BBSBSS": "S", "SBBSSS": "S", "BSSSBB": "B", "SSBSSB": "B",
+            "BBSBBS": "S", "SBSBSS": "S", "BSSBSB": "B", "SSBBBS": "B", "BBSSSB": "S",
+            "SBBBBS": "S", "BSSSSB": "B", "SSBSBB": "B", "BBSBSS": "S", "SBBSSS": "S",
+            "BSSSBB": "B", "SSBSSB": "B", "BBSBBS": "S", "SBSBSS": "S", "BSSBSB": "B",
+            "SSBBBS": "B", "BBSSSB": "S", "SBBBBS": "S", "BSSSSB": "B",
+            "BBSBSS": "S", "SBBSSS": "S", "BSSSBB": "B", "SSBSSB": "B",
+            "SSBBSBBS": "B", "BBSBBSBB": "S", "SBSBSBSB": "B", "BSBSBSBS": "S",
+            "SSSSBBBB": "B", "BBBBSSSS": "S", "SBSSSBBS": "B", "BSSSBBSB": "S",
+            "SSBBSSBB": "B", "BBSBBSBB": "S", "SBBBSSBB": "S", "BSSSBBSS": "B",
+            "SSBSBSBB": "B", "BBSBSBBS": "S", "SBBSSBBS": "S", "BSSBBSBS": "B",
+            "SSSBBSBS": "B", "BBBSSBBS": "S", "SBBSBSBS": "S", "BSSBSBSB": "B",
+            "SSBSBBSS": "B", "BBSBSSBB": "S", "SBBSSSSB": "S", "BSSSBBBS": "B",
+            "SSBSSBBS": "B", "BBSBBSSB": "S", "SBSBSSBB": "S", "BSSBSBBS": "B",
+            "SSBBBBSS": "B", "BBSSSSBB": "S", "SBBBBBSS": "S", "BSSSSSBB": "B",
+            "SSBSBBBB": "B", "BBSBSSSS": "S", "SBBSSSSB": "S", "BSSSBBBB": "B",
+            "SSBSSSSB": "B", "BBSBBBBB": "S", "SBSBSSSS": "S", "BSSBSBBB": "B",
+            "SBSBBSBS": "B", "BSBSBSBB": "S", "SSBBSSBB": "B", "BBSSBBSS": "S",
+            "SBBSSBBS": "B", "BSSBBSSB": "S", "SSBSBBSS": "B", "BBSBSSBB": "S"
+        };
+        
+        // --- Advanced Prediction Engine (Hybrid) ---
+        const HybridPredictor = {
+            // --- Main Analysis Pipeline ---
+            async analyze(history) {
+                if (!history || history.length < 10) {
+                    const fallbackPrediction = Math.random() < 0.5 ? 'BIG' : 'SMALL';
+                    return this._formatOutput(
+                        fallbackPrediction,
+                        0.1,
+                        "Insufficient history for advanced analysis, using a random guess."
+                    );
+                }
+
+                const enrichedHistory = history.map(this._helpers.enrichResult);
+                
+                // Collect all signals from different analysis methods
+                const signals = {};
+                signals.cycle = this._cycleEngine.analyze(enrichedHistory);
+                signals.movingAverage = this._movingAverageEngine.analyze(enrichedHistory);
+                signals.patterns = this._patternEngine.analyze(enrichedHistory);
+                signals.deepPatterns = this._deepPatternEngine.analyze(enrichedHistory);
+                signals.statistical = this._statisticalEngine.analyze(enrichedHistory);
+                signals.quantum = this._quantumEngine.analyze(enrichedHistory);
+                signals.valueCluster = this._valueClusterEngine.analyze(enrichedHistory);
+                signals.positionTrend = this._positionTrendEngine.analyze(enrichedHistory);
+                
+                // Run all 50 custom AI logics and store their results
+                signals.aiLogics = state.aiLogics.map(logic => ({
+                    name: logic.name,
+                    prediction: logic.func(history).prediction,
+                    confidence: 0.5 // A fixed confidence for these simpler logics
+                }));
+                
+                const metaResult = this._metaAnalyze(signals);
+
+                // Add the detailed results of all logics to the final output
+                metaResult.allLogics = signals.aiLogics;
+
+                return this._formatOutput(metaResult.prediction, metaResult.confidence, metaResult.rationale, metaResult.allLogics);
+            },
+            
+            // --- Core Engines ---
+            _cycleEngine: {
+                analyze(history) {
+                    const bigSmallSignal = history.map(r => r.bigSmall === 'BIG' ? 1 : -1);
+                    return this._findDominantCycle(bigSmallSignal, 5, 25);
+                },
+                _findDominantCycle(signal, minPeriod, maxPeriod) {
+                    if (signal.length < maxPeriod * 2) return { period: 0, strength: 0, next: 'None' };
+                    let bestPeriod = 0, maxStrength = -1;
+                    for (let period = minPeriod; period <= maxPeriod; period++) {
+                        const seg1 = signal.slice(-period); const seg2 = signal.slice(-period * 2, -period);
+                        if (seg2.length < period) continue;
+                        let matches = 0;
+                        for (let i = 0; i < period; i++) { if (seg1[i] === seg2[i]) matches++; }
+                        const strength = matches / period;
+                        if (strength > maxStrength) { maxStrength = strength; bestPeriod = period; }
+                    }
+                    if (maxStrength > 0.8) {
+                        const cyclePattern = signal.slice(-bestPeriod);
+                        const nextIndex = signal.length % bestPeriod;
+                        return { period: bestPeriod, strength: parseFloat(maxStrength.toFixed(2)), next: cyclePattern[nextIndex] === 1 ? 'BIG' : 'SMALL' };
+                    }
+                    return { period: 0, strength: 0, next: 'None' };
+                }
+            },
+            
+            _movingAverageEngine: {
+                analyze(history) {
+                    const numbers = history.map(r => r.number);
+                    const period = 10;
+                    if (numbers.length < period) return null;
+                    const recentSlice = numbers.slice(-period);
+                    const mean = recentSlice.reduce((a, b) => a + b, 0) / period;
+                    const lastValue = numbers[0];
+                    if (lastValue > mean) return { prediction: 'SMALL', rationale: 'Above moving average, predicting reversal.' };
+                    if (lastValue < mean) return { prediction: 'BIG', rationale: 'Below moving average, predicting reversal.' };
+                    return null;
+                }
+            },
+            
+            _patternEngine: {
+                analyze(history) {
+                    const bigSmall = history.map(r => r.bigSmall);
+                    const streak = this._detectStreak(bigSmall);
+                    const alternating = this._detectAlternating(bigSmall);
+                    return { streak, alternating };
+                },
+                _detectStreak(arr) { 
+                    if (arr.length < 2) return { type: 'None', length: 0 }; 
+                    const l = arr[0];
+                    let len = 0; 
+                    for (let i = 0; i < arr.length; i++) { 
+                        if (arr[i] === l) len++; 
+                        else break; 
+                    } 
+                    return { type: l, length: len }; 
+                },
+                _detectAlternating(arr) { 
+                    if (arr.length < 3) return { active: false, length: 0 }; 
+                    let len = 1; 
+                    for (let i = 0; i < arr.length - 1; i++) { 
+                        if (arr[i] !== arr[i+1]) len++; 
+                        else break; 
+                    } 
+                    return { active: len >= 3, length: len }; 
+                },
+            },
+
+            _deepPatternEngine: {
+                analyze(history) {
+                    const results = history.slice(0, 10);
+                    const lastValues = results.map(r => r.number >= 5 ? 'B' : 'S');
+                    
+                    const dragon = this._detectDragonPattern(lastValues);
+                    const marketTrend = this._analyzeMarketTrend(lastValues);
+                    const advancedLogic = this._applyAdvancedLogicRules(lastValues);
+                    const mirror = this._detectMirrorPatterns(lastValues);
+                    const triple = this._detectTripleSequences(lastValues);
+                    const fib = this._analyzeFibonacciPatterns(results);
+                    const prime = this._analyzePrimePatterns(results);
+                    const oddEven = this._analyzeOddEvenPatterns(results);
+                    
+                    return { dragon, marketTrend, advancedLogic, mirror, triple, fib, prime, oddEven };
+                },
+                _detectDragonPattern(seq) {
+                    if (seq.length < 5) return null;
+                    const consecutiveBigs = seq.filter((val, i, arr) => i < arr.length - 1 && val === 'B' && arr[i+1] === 'B').length;
+                    const consecutiveSmalls = seq.filter((val, i, arr) => i < arr.length - 1 && val === 'S' && arr[i+1] === 'S').length;
+                    
+                    if (consecutiveBigs >= 2) return 'BIG';
+                    if (consecutiveSmalls >= 2) return 'SMALL';
+                    return null;
+                },
+                _analyzeMarketTrend(seq) {
+                    if (seq.length < 7) return null;
+                    const lastSeven = seq.slice(0, 7);
+                    const bigCount = lastSeven.filter(v => v === 'B').length;
+                    const smallCount = lastSeven.filter(v => v === 'S').length;
+                    
+                    if (bigCount >= 5) return 'BIG';
+                    if (smallCount >= 5) return 'SMALL';
+                    
+                    if (bigCount >= 4 && lastSeven[0] === 'B') return 'BIG';
+                    if (smallCount >= 4 && lastSeven[0] === 'S') return 'SMALL';
+                    
+                    return null;
+                },
+                _applyAdvancedLogicRules(seq) {
+                    if (seq.length >= 3 && seq[0] === seq[1] && seq[1] === seq[2]) {
+                        return seq[0] === 'B' ? 'SMALL' : 'BIG';
+                    }
+                    return null;
+                },
+                _detectMirrorPatterns(seq) {
+                    if (seq.length < 6) return null;
+                    const firstHalf = seq.slice(0, 3).join('');
+                    const secondHalf = seq.slice(3, 6).reverse().join('');
+                    if (firstHalf === secondHalf) {
+                        return seq[0] === 'B' ? 'SMALL' : 'BIG';
+                    }
+                    return null;
+                },
+                _detectTripleSequences(seq) {
+                    if (seq.length < 6) return null;
+                    for (let i = 0; i <= 3; i++) {
+                        if (seq[i] === seq[i+1] && seq[i+1] === seq[i+2]) {
+                            return seq[i] === 'B' ? 'SMALL' : 'BIG';
+                        }
+                    }
+                    return null;
+                },
+                _analyzeFibonacciPatterns(results) {
+                    if (results.length < 5) return null;
+                    const fibSeq = [0, 1, 1, 2, 3, 5, 8];
+                    const lastFib = results.slice(0, 5).map(r => fibSeq.includes(r.number) ? 'F' : 'N');
+                    if (lastFib.join('') === "FFNNF") return "BIG";
+                    if (lastFib.join('') === "NNFFN") return "SMALL";
+                    if (lastFib.filter(x => x === 'F').length >= 4) return "BIG";
+                    if (lastFib.filter(x => x === 'N').length >= 4) return "SMALL";
+                    return null;
+                },
+                _analyzePrimePatterns(results) {
+                    if (results.length < 5) return null;
+                    const primes = [2, 3, 5, 7];
+                    const lastPrime = results.slice(0, 5).map(r => primes.includes(r.number) ? 'P' : 'C');
+                    if (lastPrime.join('') === "PPCCP") return "BIG";
+                    if (lastPrime.join('') === "CCPPC") return "SMALL";
+                    if (lastPrime.filter(x => x === 'P').length >= 4) return "BIG";
+                    if (lastPrime.filter(x => x === 'C').length >= 4) return "SMALL";
+                    return null;
+                },
+                _analyzeOddEvenPatterns(results) {
+                    if (results.length < 6) return null;
+                    const oeSeq = results.slice(0, 6).map(r => r.number % 2 === 0 ? 'E' : 'O').join('');
+                    if (oeSeq === "OOEEOE") return "BIG";
+                    if (oeSeq === "EEOOEO") return "SMALL";
+                    if (oeSeq.match(/O{4}/)) return "SMALL";
+                    if (oeSeq.match(/E{4}/)) return "BIG";
+                    return null;
+                }
+            },
+
+            _statisticalEngine: {
+                analyze(history) {
+                    const lastValues = history.slice(0, 10).map(r => r.bigSmall);
+                    const bigCount = lastValues.filter(v => v === 'BIG').length;
+                    const smallCount = lastValues.filter(v => v === 'SMALL').length;
+                    if (bigCount > smallCount + 3) return { prediction: 'SMALL', rationale: 'Statistical imbalance detected.' };
+                    if (smallCount > bigCount + 3) return { prediction: 'BIG', rationale: 'Statistical imbalance detected.' };
+                    return null;
+                }
+            },
+
+            _quantumEngine: {
+                analyze(history) {
+                    if (history.length < 8) return null;
+                    const pattern = history.slice(0, 8).map(r => r.number >= 5 ? 'B' : 'S').join('');
+                    return patternDatabase[pattern] ? (patternDatabase[pattern] === 'B' ? 'BIG' : 'SMALL') : null;
+                }
+            },
+
+            _valueClusterEngine: {
+                analyze(history) {
+                    if (history.length < 5) return null;
+                    const lastNumbers = history.slice(0, 5).map(r => r.number);
+                    const avg = lastNumbers.reduce((a, b) => a + b, 0) / lastNumbers.length;
+                    
+                    if (avg > 6) return { prediction: 'SMALL', rationale: 'High value cluster detected' };
+                    if (avg < 4) return { prediction: 'BIG', rationale: 'Low value cluster detected' };
+                    return null;
+                }
+            },
+
+            _positionTrendEngine: {
+                analyze(history) {
+                    if (history.length < 10) return null;
+                    const lastNumbers = history.slice(0, 10).map(r => r.number);
+                    const positions = lastNumbers.map(n => n >= 5 ? 1 : -1);
+                    const sum = positions.reduce((a, b) => a + b, 0);
+                    
+                    if (sum > 5) return { prediction: 'SMALL', rationale: 'Strong position trend (BIG)' };
+                    if (sum < -5) return { prediction: 'BIG', rationale: 'Strong position trend (SMALL)' };
+                    return null;
+                }
+            },
+
+            // --- AI Meta-Analysis Core (Combined Logic) ---
+            _metaAnalyze(signals) {
+                const weights = {};
+                for (const strategy in state.strategyPerformance) {
+                    weights[strategy] = this._getDynamicWeight(strategy);
+                }
+
+                let bigScore = 0;
+                let smallScore = 0;
+                let rationale = [];
+                let allLogicsDetails = {};
+
+                // Process signals from different strategies
+                if (signals.cycle.strength > 0.8) {
+                    if (signals.cycle.next === 'BIG') { bigScore += weights.cycle; } else { smallScore += weights.cycle; }
+                    rationale.push(`Cycle (Conf: ${signals.cycle.strength})`);
+                    allLogicsDetails['Cycle'] = { prediction: signals.cycle.next, confidence: signals.cycle.strength };
+                }
+                if (signals.movingAverage) {
+                    if (signals.movingAverage.prediction === 'BIG') { bigScore += weights.movingAverage; } else { smallScore += weights.movingAverage; }
+                    rationale.push(`Moving Average`);
+                     allLogicsDetails['Moving Average'] = { prediction: signals.movingAverage.prediction, confidence: 0.6 };
+                }
+                if (signals.patterns.streak.length >= 4) {
+                    const pred = signals.patterns.streak.type === 'BIG' ? 'SMALL' : 'BIG';
+                    if (pred === 'BIG') { bigScore += weights.streak; } else { smallScore += weights.streak; }
+                    rationale.push(`Anti-Streak (${signals.patterns.streak.length})`);
+                    allLogicsDetails['Anti-Streak'] = { prediction: pred, confidence: 0.7 };
+                }
+                if (signals.patterns.alternating.active) {
+                    const last = signals.patterns.streak.type;
+                    const pred = last === 'BIG' ? 'SMALL' : 'BIG';
+                    if (pred === 'BIG') { bigScore += weights.alternating; } else { smallScore += weights.alternating; }
+                    rationale.push(`Alternating Pattern`);
+                    allLogicsDetails['Alternating'] = { prediction: pred, confidence: 0.75 };
+                }
+                if (signals.statistical) {
+                     if (signals.statistical.prediction === 'BIG') { bigScore += weights.statistical; } else { smallScore += weights.statistical; }
+                     rationale.push(`Statistical Imbalance`);
+                     allLogicsDetails['Statistical Imbalance'] = { prediction: signals.statistical.prediction, confidence: 0.5 };
+                }
+                if (signals.deepPatterns.advancedLogic) {
+                    if (signals.deepPatterns.advancedLogic === 'BIG') { bigScore += weights.advancedLogic; } else { smallScore += weights.advancedLogic; }
+                    rationale.push(`Advanced Logic`);
+                    allLogicsDetails['Advanced Logic'] = { prediction: signals.deepPatterns.advancedLogic, confidence: 0.9 };
+                }
+                if (signals.deepPatterns.mirror) {
+                    if (signals.deepPatterns.mirror === 'BIG') { bigScore += weights.mirror; } else { smallScore += weights.mirror; }
+                    rationale.push(`Mirror Pattern`);
+                    allLogicsDetails['Mirror Pattern'] = { prediction: signals.deepPatterns.mirror, confidence: 0.85 };
+                }
+                if (signals.deepPatterns.triple) {
+                    if (signals.deepPatterns.triple === 'BIG') { bigScore += weights.triple; } else { smallScore += weights.triple; }
+                    rationale.push(`Triple Sequence`);
+                    allLogicsDetails['Triple Sequence'] = { prediction: signals.deepPatterns.triple, confidence: 0.9 };
+                }
+                if (signals.deepPatterns.fib) {
+                    if (signals.deepPatterns.fib === 'BIG') { bigScore += weights.fib; } else { smallScore += weights.fib; }
+                    rationale.push(`Fibonacci Pattern`);
+                    allLogicsDetails['Fibonacci Pattern'] = { prediction: signals.deepPatterns.fib, confidence: 0.8 };
+                }
+                if (signals.deepPatterns.prime) {
+                    if (signals.deepPatterns.prime === 'BIG') { bigScore += weights.prime; } else { smallScore += weights.prime; }
+                    rationale.push(`Prime Pattern`);
+                    allLogicsDetails['Prime Pattern'] = { prediction: signals.deepPatterns.prime, confidence: 0.8 };
+                }
+                if (signals.deepPatterns.oddEven) {
+                    if (signals.deepPatterns.oddEven === 'BIG') { bigScore += weights.oddEven; } else { smallScore += weights.oddEven; }
+                    rationale.push(`Odd/Even Pattern`);
+                    allLogicsDetails['Odd/Even Pattern'] = { prediction: signals.deepPatterns.oddEven, confidence: 0.8 };
+                }
+                if (signals.quantum) {
+                    if (signals.quantum === 'BIG') { bigScore += weights.quantum; } else { smallScore += weights.quantum; }
+                    rationale.push(`Quantum Pattern`);
+                    allLogicsDetails['Quantum Pattern'] = { prediction: signals.quantum, confidence: 0.7 };
+                }
+                if (signals.valueCluster) {
+                    if (signals.valueCluster.prediction === 'BIG') { bigScore += weights.valueCluster; } else { smallScore += weights.valueCluster; }
+                    rationale.push(`Value Cluster`);
+                    allLogicsDetails['Value Cluster'] = { prediction: signals.valueCluster.prediction, confidence: 0.65 };
+                }
+                if (signals.positionTrend) {
+                    if (signals.positionTrend.prediction === 'BIG') { bigScore += weights.positionTrend; } else { smallScore += weights.positionTrend; }
+                    rationale.push(`Position Trend`);
+                    allLogicsDetails['Position Trend'] = { prediction: signals.positionTrend.prediction, confidence: 0.65 };
+                }
+                if (signals.deepPatterns.marketTrend) {
+                    if (signals.deepPatterns.marketTrend === 'BIG') { bigScore += weights.marketTrend; } else { smallScore += weights.marketTrend; }
+                    rationale.push(`Market Trend`);
+                    allLogicsDetails['Market Trend'] = { prediction: signals.deepPatterns.marketTrend, confidence: 0.9 };
+                }
+                if (signals.deepPatterns.dragon) {
+                    if (signals.deepPatterns.dragon === 'BIG') { bigScore += weights.dragon; } else { smallScore += weights.dragon; }
+                    rationale.push(`Dragon Pattern`);
+                    allLogicsDetails['Dragon Pattern'] = { prediction: signals.deepPatterns.dragon, confidence: 0.9 };
+                }
+
+                // Integrate user's AI logics
+                let userLogicBigCount = 0;
+                let userLogicSmallCount = 0;
+                signals.aiLogics.forEach(logic => {
+                    if (logic.prediction === 'BIG') userLogicBigCount++;
+                    else userLogicSmallCount++;
+                    allLogicsDetails[logic.name] = { prediction: logic.prediction, confidence: 0.5 };
+                });
+                if (userLogicBigCount > userLogicSmallCount) {
+                    bigScore += userLogicBigCount;
+                    rationale.push(`User AI Logics (Majority: BIG)`);
+                } else if (userLogicSmallCount > userLogicBigCount) {
+                    smallScore += userLogicSmallCount;
+                    rationale.push(`User AI Logics (Majority: SMALL)`);
+                }
+                
+                // Final Prediction Logic
+                let finalPrediction;
+                if (bigScore === smallScore) {
+                    const lastResult = history[0].bigSmall;
+                    finalPrediction = lastResult === 'BIG' ? 'SMALL' : 'BIG'; // Predict a reversal on a tie
+                    rationale.push('Tie-break resolved by predicting a reversal');
+                } else {
+                    finalPrediction = bigScore > smallScore ? 'BIG' : 'SMALL';
+                }
+
+                const totalScore = bigScore + smallScore;
+                let confidence = totalScore > 0 ? Math.abs(bigScore - smallScore) / totalScore : 0;
+                
+                // If confidence is low, fall back to a reasonable guess
+                const confidenceThreshold = 0.2;
+                if (confidence < confidenceThreshold) {
+                    finalPrediction = (Math.random() > 0.5) ? 'BIG' : 'SMALL';
+                    confidence = 0.15;
+                    rationale = ["Low Confidence, using a simple heuristic."];
+                }
+
+                return {
+                    prediction: finalPrediction,
+                    confidence: parseFloat(confidence.toFixed(2)),
+                    rationale: rationale.join(', ') || 'General Analysis',
+                    allLogics: allLogicsDetails
+                };
+            },
+            
+            _getDynamicWeight(strategy) {
+                const perf = state.strategyPerformance[strategy];
+                if (!perf) return 0.5;
+                const winRate = perf.wins / (perf.wins + perf.losses || 1);
+                return 0.5 + winRate * 0.5;
+            },
+
+            // --- Private Helper & Formatting Functions ---
+            _helpers: {
+                enrichResult(result) {
+                    const n = Number(result.number);
+                    const bigSmall = n >= 5 ? 'BIG' : 'SMALL';
+                    let color = 'unknown';
+                    if ([1, 3, 7, 9].includes(n)) {
+                        color = 'GREEN';
+                    } else if ([2, 4, 6, 8].includes(n)) {
+                        color = 'RED';
+                    } else if (n === 0) {
+                        color = 'RED/VIOLET';
+                    } else if (n === 5) {
+                        color = 'GREEN/VIOLET';
+                    }
+                    return { ...result, number: n, bigSmall, color };
+                },
+            },
+            _formatOutput(prediction, confidence, rationale, allLogics) {
+                return { prediction, confidence, rationale, allLogics, timestamp: new Date().toISOString() };
+            }
+        };
+
+        // --- UI & API Logic ---
+
+        // State management
+        function saveState() {
+            localStorage.setItem('predictor_ai_state', JSON.stringify({
+                historyData: state.historyData,
+                predictionHistory: state.predictionHistory,
+                strategyPerformance: state.strategyPerformance,
+                totalWins: state.totalWins,
+                totalLosses: state.totalLosses
+            }));
+        }
+
+        function restoreState() {
+            const saved = localStorage.getItem('predictor_ai_state');
+            if (saved) {
+                const savedState = JSON.parse(saved);
+                state.historyData = savedState.historyData || [];
+                state.predictionHistory = savedState.predictionHistory || [];
+                state.strategyPerformance = savedState.strategyPerformance || state.strategyPerformance;
+                state.totalWins = savedState.totalWins || 0;
+                state.totalLosses = savedState.totalLosses || 0;
+                
+                if (state.historyData.length > 0) {
+                    const latestEntry = state.historyData[0];
+                    state.lastFetchedPeriod = latestEntry.issueNumber;
+                }
+            }
+        }
+        
+        function showModal(message) {
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        async function fetchGameHistory() {
+            try {
+                const timestamp = Date.now();
+                const response = await fetch(`${config.apiUrl}?ts=${timestamp}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                return data?.data?.list || [];
+            } catch (e) {
+                console.error("API Error fetching game history:", e);
+                return [];
+            }
+        }
+        
+        function updateDashboard(history, prediction) {
+            if (history.length === 0) return;
+
+            const latest = history[0];
+            
+            // Sync the period numbers correctly
+            document.getElementById('current-period-id').textContent = latest.issueNumber;
+            const upcomingPeriod = (BigInt(latest.issueNumber) + 1n).toString();
+            document.getElementById('prediction-period-info').textContent = `Next Period: ${upcomingPeriod}`;
+
+            const numberDisplay = document.getElementById('last-number-display');
+            const lastResultNumber = document.getElementById('last-result-number');
+            const lastResultType = document.getElementById('last-result-type');
+            
+            const enrichedResult = HybridPredictor._helpers.enrichResult(latest);
+            numberDisplay.textContent = enrichedResult.number;
+            lastResultNumber.textContent = enrichedResult.number;
+            lastResultType.innerHTML = `<span style="color: ${getColor(enrichedResult.color).hex};">${enrichedResult.color}</span> - ${enrichedResult.bigSmall}`;
+            numberDisplay.style.background = `linear-gradient(135deg, ${getColor(enrichedResult.color).hex}, ${getColor(enrichedResult.color).hex_2})`;
+
+            if (prediction) {
+                const conf = (prediction.confidence * 100).toFixed(0);
+                document.getElementById('prediction-confidence').textContent = `${conf}%`;
+                document.getElementById('prediction-type').textContent = prediction.prediction;
+                document.getElementById('confidence-progress').style.width = `${conf}%`;
+                document.getElementById('prediction-rationale').textContent = prediction.rationale;
+                document.getElementById('prediction-updated').textContent = new Date().toLocaleTimeString();
+            } else {
+                document.getElementById('prediction-confidence').textContent = `0%`;
+                document.getElementById('prediction-type').textContent = `...`;
+                document.getElementById('confidence-progress').style.width = `0%`;
+                document.getElementById('prediction-rationale').textContent = `Awaiting stable signals...`;
+                document.getElementById('prediction-updated').textContent = `...`;
+            }
+        }
+        
+        function updateLiveResultsTable(history) {
+            const tableBody = document.querySelector('#live-results-table tbody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+            
+            const liveHistory = history.slice(0, 10);
+            liveHistory.forEach(item => {
+                const enriched = HybridPredictor._helpers.enrichResult(item);
+                const colorClass = getColor(enriched.color).class;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.issueNumber}</td>
+                    <td class="number-cell">
+                        <div class="number-badge ${colorClass}">${item.number}</div>
+                        ${item.number}
+                    </td>
+                    <td>${enriched.color}</td>
+                    <td>${enriched.bigSmall}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function updateAnalytics(history, predictionHistory) {
+            document.getElementById('win-count').textContent = state.totalWins;
+            document.getElementById('loss-count').textContent = state.totalLosses;
+            const total = state.totalWins + state.totalLosses;
+            const winRate = total > 0 ? ((state.totalWins / total) * 100).toFixed(0) : 0;
+            document.getElementById('win-rate').textContent = `${winRate}%`;
+
+            let lastStreakType = null;
+            let streakCount = 0;
+            const completedPredictions = predictionHistory.filter(p => p.status !== 'Pending');
+            
+            for(const p of completedPredictions) {
+                if(lastStreakType === null) {
+                    lastStreakType = p.status;
+                    streakCount = 1;
+                } else if (lastStreakType === p.status) {
+                    streakCount++;
+                } else {
+                    break;
+                }
+            }
+            
+            const streakElement = document.getElementById('current-streak');
+            if (streakCount > 0) {
+                 streakElement.innerHTML = `<i class="fas fa-fire"></i> ${streakCount} ${lastStreakType} Streak`;
+                 streakElement.style.background = lastStreakType === 'WIN' ? 'rgba(54, 179, 126, 0.1)' : 'rgba(255, 107, 107, 0.1)';
+                 streakElement.style.color = lastStreakType === 'WIN' ? 'var(--success)' : 'var(--danger)';
+            } else {
+                streakElement.innerHTML = `<i class="fas fa-fire"></i> 0 Streak`;
+                streakElement.style.background = 'rgba(204, 204, 204, 0.1)';
+                streakElement.style.color = 'var(--text)';
+            }
+            
+            const last10BadgesContainer = document.getElementById('last-10-badges');
+            last10BadgesContainer.innerHTML = '';
+            const last10History = history.slice(0, 10).reverse();
+            last10History.forEach(h => {
+                const enriched = HybridPredictor._helpers.enrichResult(h);
+                const predictionForThisPeriod = predictionHistory.find(p => p.period === h.issueNumber);
+                let badgeText = '';
+                let badgeColor = '';
+                if(predictionForThisPeriod) {
+                     badgeText = predictionForThisPeriod.prediction === enriched.bigSmall ? 'W' : 'L';
+                } else {
+                    badgeText = '?';
+                }
+                const badge = document.createElement('div');
+                badge.className = 'number-badge';
+                badge.textContent = badgeText;
+                if (badgeText === 'W') {
+                    badge.style.background = 'linear-gradient(135deg, var(--success), #2da16d)';
+                } else if (badgeText === 'L') {
+                    badge.style.background = 'linear-gradient(135deg, var(--danger), #ff5252)';
+                } else {
+                    badge.style.background = 'linear-gradient(135deg, #ccc, #bbb)';
+                }
+                last10BadgesContainer.appendChild(badge);
+            });
+            
+            updateIndividualLogicTable(state.predictionHistory);
+            updateCharts(history, predictionHistory);
+        }
+
+        function updateIndividualLogicTable(predictionHistory) {
+            const tableBody = document.querySelector('#logic-results-table tbody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+
+            const latestPrediction = predictionHistory[0];
+            if (!latestPrediction || !latestPrediction.allLogics) return;
+
+            for (const logicName in latestPrediction.allLogics) {
+                const logicResult = latestPrediction.allLogics[logicName];
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${logicName}</td>
+                    <td>${logicResult.prediction}</td>
+                    <td>${(logicResult.confidence * 100).toFixed(0)}%</td>
+                `;
+                tableBody.appendChild(row);
+            }
+        }
+
+        function updateCharts(history, predictionHistory) {
+            if (state.numberChart) state.numberChart.destroy();
+            const numCtx = document.getElementById('numberChart').getContext('2d');
+            const numberCounts = Array(10).fill(0);
+            history.slice(0, 10).forEach(item => {
+                if (item.number !== null) { numberCounts[item.number]++; }
+            });
+            state.numberChart = new Chart(numCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+                    datasets: [{ label: 'Frequency', data: numberCounts, backgroundColor: 'rgba(74, 144, 226, 0.7)', borderColor: 'rgba(74, 144, 226, 1)', borderWidth: 1, borderRadius: 5 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(74, 144, 226, 0.05)' }, ticks: { color: 'var(--light-text)', font: { size: 10 } } }, x: { grid: { display: false }, ticks: { color: 'var(--light-text)', font: { size: 10 } } } } }
+            });
+
+            if (state.colorChart) state.colorChart.destroy();
+            const colorCtx = document.getElementById('colorChart').getContext('2d');
+            const colorCounts = { 'RED': 0, 'GREEN': 0, 'VIOLET': 0 };
+            history.slice(0, 10).forEach(item => {
+                const enriched = HybridPredictor._helpers.enrichResult(item);
+                if (enriched.color.includes('VIOLET')) { colorCounts['VIOLET']++; }
+                else { colorCounts[enriched.color]++; }
+            });
+            state.colorChart = new Chart(colorCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Red', 'Green', 'Violet'],
+                    datasets: [{
+                        data: [colorCounts['RED'], colorCounts['GREEN'], colorCounts['VIOLET']],
+                        backgroundColor: ['#ff6b6b', '#50E3C2', '#4A90E2'],
+                        borderColor: ['white', 'white', 'white'],
+                        borderWidth: 2
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' } } }
+            });
+
+            if (state.historyChart) state.historyChart.destroy();
+            const historyCtx = document.getElementById('historyChart').getContext('2d');
+            const chartData = predictionHistory.slice(0, 20).reverse();
+            const labels = chartData.map(p => p.period);
+            const data = chartData.map(p => (p.confidence * 100).toFixed(0));
+            state.historyChart = new Chart(historyCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Confidence Level',
+                        data: data,
+                        borderColor: 'var(--primary)',
+                        backgroundColor: 'rgba(74, 144, 226, 0.1)',
+                        borderWidth: 2, tension: 0.4, fill: true,
+                        pointBackgroundColor: 'var(--primary)', pointRadius: 4, pointHoverRadius: 6
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100, grid: { color: 'rgba(74, 144, 226, 0.05)' }, ticks: { color: 'var(--light-text)', font: { size: 10 } } }, x: { grid: { display: false }, ticks: { color: 'var(--light-text)', font: { size: 10 } } } } }
+            });
+        }
+        
+        function updateHistoryTable(predictionHistory, page) {
+            const tableBody = document.querySelector('#history-table tbody');
+            const pageInfo = document.getElementById('history-page-info');
+            const prevBtn = document.getElementById('history-prev');
+            const nextBtn = document.getElementById('history-next');
+            
+            if (!tableBody || !pageInfo || !prevBtn || !nextBtn) return;
+            
+            tableBody.innerHTML = '';
+            
+            const completedPredictions = predictionHistory.filter(p => p.status !== 'Pending');
+            
+            const historyRowsPerPage = 10;
+            const start = historyRowsPerPage * (page - 1);
+            const end = start + historyRowsPerPage;
+            const paginatedItems = completedPredictions.slice(start, end);
+            
+            const totalPages = Math.ceil(completedPredictions.length / historyRowsPerPage);
+            
+            paginatedItems.forEach(item => {
+                let statusText = item.status || 'Pending';
+                let statusColor = 'var(--warning)';
+                if (statusText === 'WIN') statusColor = 'var(--success)';
+                if (statusText === 'LOSS') statusColor = 'var(--danger)';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.period}</td>
+                    <td>${item.prediction}</td>
+                    <td>${item.result ? item.result + ' (' + HybridPredictor._helpers.enrichResult({number: item.result}).bigSmall + ')' : '...'}</td>
+                    <td><span style="color: ${statusColor}; font-weight: 600;">${statusText}</span></td>
+                    <td>${(item.confidence * 100).toFixed(0)}%</td>
+                    <td>
+                        <button class="btn btn-outline btn-icon-only" onclick="deleteHistoryItem('${item.period}')">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            pageInfo.textContent = `Page ${page} of ${totalPages > 0 ? totalPages : 1}`;
+            prevBtn.disabled = page <= 1;
+            nextBtn.disabled = page >= totalPages;
+        }
+
+        function deleteHistoryItem(period) {
+            state.predictionHistory = state.predictionHistory.filter(item => item.period !== period);
+            saveState();
+            updateHistoryTable(state.predictionHistory, state.historyCurrentPage);
+            showModal(`Prediction for period ${period} has been deleted.`);
+        }
+
+        async function runPredictionCycle() {
+            const newHistory = await fetchGameHistory();
+            if (newHistory.length === 0) {
+                console.error("Failed to fetch game history.");
+                return;
+            }
+
+            if (state.lastFetchedPeriod !== newHistory[0].issueNumber) {
+                console.log(`New result detected for period: ${newHistory[0].issueNumber}`);
+                
+                const lastPrediction = state.predictionHistory.length > 0 ? state.predictionHistory[0] : null;
+                if (lastPrediction && lastPrediction.status === 'Pending') {
+                    const actualResult = newHistory.find(h => h.issueNumber === lastPrediction.period);
+                    if (actualResult) {
+                        const enrichedResult = HybridPredictor._helpers.enrichResult(actualResult);
+                        lastPrediction.result = enrichedResult.number;
+                        const status = lastPrediction.prediction === enrichedResult.bigSmall ? 'WIN' : 'LOSS';
+                        lastPrediction.status = status;
+
+                        if (status === 'WIN') {
+                            state.totalWins++;
+                        } else {
+                            state.totalLosses++;
+                        }
+                        
+                        // Update strategy performance based on the result
+                        if (lastPrediction.rationale) {
+                             const rationale = lastPrediction.rationale;
+                             const strategies = Object.keys(state.strategyPerformance);
+                             strategies.forEach(strategy => {
+                                 if (rationale.includes(strategy.charAt(0).toUpperCase() + strategy.slice(1))) {
+                                     if (lastPrediction.status === 'WIN') state.strategyPerformance[strategy].wins++;
+                                     else state.strategyPerformance[strategy].losses++;
+                                 }
+                             });
+                        }
+                    }
+                }
+                
+                state.historyData = newHistory;
+
+                const predictionResult = await HybridPredictor.analyze(state.historyData);
+                state.prediction = predictionResult;
+                const nextPeriod = (BigInt(state.historyData[0].issueNumber) + 1n).toString();
+                state.predictionHistory.unshift({
+                    ...predictionResult,
+                    period: nextPeriod,
+                    result: null,
+                    status: 'Pending'
+                });
+                
+                if (state.predictionHistory.length > 50) state.predictionHistory.pop();
+                
+                state.lastFetchedPeriod = state.historyData[0].issueNumber;
+                saveState();
+            }
+
+            updateDashboard(state.historyData, state.prediction);
+            updateLiveResultsTable(state.historyData);
+            updateAnalytics(state.historyData, state.predictionHistory);
+            updateHistoryTable(state.predictionHistory, state.historyCurrentPage);
+        }
+
+        function startCountdown() {
+            const timerElement = document.getElementById('countdown-timer');
+            if (!timerElement) return;
+
+            if (state.countdownInterval) clearInterval(state.countdownInterval);
+
+            const serverTime = new Date();
+            let timer = 60 - serverTime.getSeconds();
+            if (timer === 60) {
+                 timer = 0;
+            }
+
+            state.countdownInterval = setInterval(async () => {
+                if (timer <= 0) {
+                    await runPredictionCycle();
+                    timer = 60;
+                }
+                timerElement.textContent = `00:${timer.toString().padStart(2, '0')}`;
+                timer--;
+            }, 1000);
+        }
+
+        function getColor(colorName) {
+            switch(colorName) {
+                case 'GREEN': return { class: 'green', hex: 'var(--secondary)', hex_2: '#3bb18c' };
+                case 'RED': return { class: 'red', hex: 'var(--danger)', hex_2: '#ff5252' };
+                case 'RED/VIOLET': return { class: 'violet', hex: '#a37aff', hex_2: 'var(--primary)' };
+                case 'GREEN/VIOLET': return { class: 'violet', hex: '#a37aff', hex_2: 'var(--secondary)' };
+                default: return { class: 'unknown', hex: '#666', hex_2: '#444' };
+            }
+        }
+        
+        function exportHistory() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.predictionHistory, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "prediction_history.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        // --- Event Listeners and Initializers ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            restoreState();
+            await runPredictionCycle();
+            startCountdown();
+        });
+        
+        document.querySelectorAll('.nav-links a, .mobile-nav a').forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                const pageId = link.getAttribute('data-page');
+
+                document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+                const newPage = document.getElementById(pageId);
+                if (newPage) newPage.classList.add('active');
+
+                document.querySelectorAll('.nav-links a').forEach(a => a.classList.toggle('active', a.getAttribute('data-page') === pageId));
+
+                document.querySelectorAll('.mobile-nav li').forEach(li => li.classList.toggle('active', li.querySelector('a').getAttribute('data-page') === pageId));
+            });
+        });
+        
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            state.historyData = [];
+            state.predictionHistory = [];
+            state.lastFetchedPeriod = null;
+            state.totalWins = 0;
+            state.totalLosses = 0;
+            saveState();
+            state.historyCurrentPage = 1;
+            updateHistoryTable(state.predictionHistory, state.historyCurrentPage);
+            updateAnalytics(state.historyData, state.predictionHistory);
+            showModal("Prediction history cleared!");
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            document.getElementById('customModal').classList.add('hidden');
+        });
+        
+        document.getElementById('history-prev').addEventListener('click', () => {
+            if (state.historyCurrentPage > 1) {
+                state.historyCurrentPage--;
+                updateHistoryTable(state.predictionHistory, state.historyCurrentPage);
+            }
+        });
+        document.getElementById('history-next').addEventListener('click', () => {
+            const completedPredictions = state.predictionHistory.filter(p => p.status !== 'Pending');
+            const totalPages = Math.ceil(completedPredictions.length / 10);
+            if (state.historyCurrentPage < totalPages) {
+                state.historyCurrentPage++;
+                updateHistoryTable(state.predictionHistory, state.historyCurrentPage);
+            }
+        });
+
+        document.querySelectorAll('.prediction-tabs .tab').forEach(tab => {
+            tab.addEventListener('click', e => {
+                document.querySelectorAll('.prediction-tabs .tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const chartId = tab.getAttribute('data-chart');
+                document.getElementById('numberChart').classList.toggle('hidden', chartId !== 'number');
+                document.getElementById('colorChart').classList.toggle('hidden', chartId !== 'color');
+            });
+        });
+    </script>
+</body>
+</html>
